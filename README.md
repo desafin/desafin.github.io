@@ -43,10 +43,3 @@ cover: ./images/cover.png                                # 없어도 된다. 링
 
 `main` 브랜치에 push 하면 GitHub Actions(`.github/workflows/deploy.yml`)가 빌드해서 GitHub Pages 에 올린다.
 저장소의 **Settings ▸ Pages ▸ Source** 가 **GitHub Actions** 여야 한다.
-
-## Velog 에서 가져오기
-
-```sh
-node scripts/import-velog.mjs           # 새 글만 가져온다
-node scripts/import-velog.mjs --force   # 모두 다시 가져온다 (직접 고친 내용은 사라진다)
-```
