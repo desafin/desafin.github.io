@@ -1,0 +1,99 @@
+---
+import PostList from '../../components/PostList.astro';
+import Base from '../../layouts/Base.astro';
+import { isoDate } from '../../lib/date';
+import { type Post, getPosts, groupBySeries, groupByTag } from '../../lib/posts';
+
+const posts = await getPosts();
+const years = new Map<string, Post[]>();
+for (const post of posts) {
+	const year = isoDate(post.data.pubDate).slice(0, 4);
+	years.set(year, [...(years.get(year) ?? []), post]);
+}
+const seriesCount = groupBySeries(posts).length;
+const tagCount = groupByTag(posts).length;
+---
+
+<Base title="글" description="공부하며 정리한 글">
+	<div class="container">
+		<header class="page-head">
+			<h1>글</h1>
+			<p>공부하며 정리한 글 {posts.length}개</p>
+			<nav aria-label="글 묶음">
+				{seriesCount > 0 && <a class="chip" href="/series/">시리즈 {seriesCount}</a>}
+				{tagCount > 0 && <a class="chip" href="/tags/">태그 {tagCount}</a>}
+			</nav>
+		</header>
+
+		<div id="search" hidden></div>
+
+		{
+			[...years].map(([year, posts]) => (
+				<section>
+					<h2 class="section-title mono">{year}</h2>
+					<PostList posts={posts} showSeries />
+				</section>
+			))
+		}
+	</div>
+</Base>
+
+<script is:inline>
+	// 검색 색인(/pagefind/)은 `npm run build` 가 만든다. 개발 서버에는 없으므로 그때는 검색창이 나오지 않는다.
+	(() => {
+		const script = document.createElement('script');
+		script.src = '/pagefind/pagefind-ui.js';
+		script.onload = () => {
+			const style = document.createElement('link');
+			style.rel = 'stylesheet';
+			style.href = '/pagefind/pagefind-ui.css';
+			document.head.append(style);
+			document.getElementById('search').hidden = false;
+			new PagefindUI({
+				element: '#search',
+				showImages: false,
+				showSubResults: false,
+				translations: { placeholder: '글과 프로젝트에서 찾기' },
+			});
+		};
+		document.head.append(script);
+	})();
+</script>
+
+<style>
+	#search {
+		max-width: var(--w-text);
+		margin-bottom: 2.5rem;
+		--pagefind-ui-scale: 0.8;
+		--pagefind-ui-primary: var(--accent);
+		--pagefind-ui-text: var(--fg);
+		--pagefind-ui-background: var(--bg);
+		--pagefind-ui-border: var(--line);
+		--pagefind-ui-tag: var(--surface);
+		--pagefind-ui-border-width: 1px;
+		--pagefind-ui-border-radius: 10px;
+		--pagefind-ui-font: var(--font-sans);
+	}
+
+	#search :global(mark) {
+		padding: 0 0.1em;
+		border-radius: 3px;
+		background: color-mix(in srgb, var(--accent) 22%, transparent);
+		color: inherit;
+	}
+
+	nav {
+		display: flex;
+		gap: 0.5rem;
+		margin-top: 1.25rem;
+	}
+
+	nav .chip {
+		padding: 0.3rem 0.8rem;
+		font-size: 0.85rem;
+	}
+
+	section + section {
+		margin-top: 3rem;
+	}
+</style>

@@ -1,0 +1,123 @@
+---
+import { SITE_TITLE } from '../consts';
+
+const links = [
+	{ href: '/projects/', label: '프로젝트', match: ['/projects'] },
+	{ href: '/blog/', label: '글', match: ['/blog', '/series', '/tags'] },
+	{ href: '/about/', label: '소개', match: ['/about'] },
+];
+const path = Astro.url.pathname;
+---
+
+<header>
+	<div class="container bar">
+		<a class="brand mono" href="/">{SITE_TITLE}<span aria-hidden="true">_</span></a>
+		<nav aria-label="주 메뉴">
+			{
+				links.map(({ href, label, match }) => (
+					<a href={href} aria-current={match.some((prefix) => path.startsWith(prefix)) ? 'page' : undefined}>
+						{label}
+					</a>
+				))
+			}
+			<button id="theme-toggle" type="button" aria-label="밝은 화면과 어두운 화면 바꾸기">
+				<svg class="sun" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+					<circle cx="12" cy="12" r="4"></circle>
+					<path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.900l1.4 1.400M17.7 17.700l1.4 1.400M4.9 19.100l1.4-1.400M17.7 6.300l1.4-1.4"></path>
+				</svg>
+				<svg class="moon" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+					<path d="M20 14.500A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.500Z"></path>
+				</svg>
+			</button>
+		</nav>
+	</div>
+</header>
+
+<script>
+	document.getElementById('theme-toggle')?.addEventListener('click', () => {
+		const root = document.documentElement;
+		const next = root.dataset.theme === 'dark' ? 'light' : 'dark';
+		root.dataset.theme = next;
+		localStorage.setItem('theme', next);
+	});
+</script>
+
+<style>
+	header {
+		padding: 0 var(--pad);
+	}
+
+	.bar {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 1rem;
+		height: 4rem;
+	}
+
+	.brand {
+		font-size: 1.05rem;
+		font-weight: 700;
+		letter-spacing: -0.02em;
+	}
+
+	.brand span {
+		color: var(--accent);
+	}
+
+	nav {
+		display: flex;
+		align-items: center;
+		gap: clamp(0.9rem, 3vw, 1.6rem);
+		font-size: 0.9375rem;
+		color: var(--muted);
+	}
+
+	nav a {
+		padding: 0.25rem 0;
+		border-bottom: 2px solid transparent;
+	}
+
+	nav a:hover {
+		color: var(--fg);
+	}
+
+	nav a[aria-current='page'] {
+		color: var(--fg);
+		font-weight: 600;
+		border-bottom-color: var(--accent);
+	}
+
+	button {
+		display: grid;
+		place-items: center;
+		width: 2.25rem;
+		height: 2.25rem;
+		margin-right: -0.5rem;
+		padding: 0;
+		border: 0;
+		border-radius: 8px;
+		background: none;
+		color: inherit;
+		cursor: pointer;
+	}
+
+	button:hover {
+		background: var(--surface);
+		color: var(--fg);
+	}
+
+	svg {
+		fill: none;
+		stroke: currentColor;
+		stroke-width: 1.8;
+		stroke-linecap: round;
+		stroke-linejoin: round;
+	}
+
+	/* 지금 테마의 반대쪽 그림을 보인다: 누르면 그쪽으로 바뀐다. */
+	:global([data-theme='dark']) .moon,
+	:global([data-theme='light']) .sun {
+		display: none;
+	}
+</style>

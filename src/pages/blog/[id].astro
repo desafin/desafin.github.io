@@ -1,0 +1,319 @@
+---
+import { render } from 'astro:content';
+import PostList from '../../components/PostList.astro';
+import Base from '../../layouts/Base.astro';
+import { longDate } from '../../lib/date';
+import { type Post, getPosts, groupBySeries } from '../../lib/posts';
+
+export async function getStaticPaths() {
+	const posts = await getPosts();
+	const allSeries = groupBySeries(posts);
+	return posts.map((post, index) => {
+		const series = allSeries.find(({ name }) => name === post.data.series);
+		// 시리즈의 글은 시리즈 안에서, 아닌 글은 전체에서 앞뒤 글을 잇는다.
+		const order = series ? series.posts : posts.toReversed();
+		const at = series ? order.indexOf(post) : posts.length - 1 - index;
+		return {
+			params: { id: post.id },
+			props: { post, series, previous: order[at - 1], next: order[at + 1] },
+		};
+	});
+}
+
+interface Props {
+	post: Post;
+	series?: { name: string; posts: Post[] };
+	previous?: Post;
+	next?: Post;
+}
+
+const { post, series, previous, next } = Astro.props;
+const { title, description, pubDate, tags, cover } = post.data;
+const { Content, headings } = await render(post);
+const toc = headings.filter(({ depth }) => depth === 2 || depth === 3);
+---
+
+<Base title={title} description={description} image={cover} article>
+	<div class="container layout">
+		<article data-pagefind-body>
+			<header>
+				<a class="text-link" href="/blog/" data-pagefind-ignore>← 글</a>
+				<h1>{title}</h1>
+				<p class="meta" data-pagefind-ignore>
+					<time datetime={pubDate.toISOString()}>{longDate(pubDate)}</time>
+					{
+						tags.map((tag) => (
+							<a class="chip" href={`/tags/#${tag}`}>
+								{tag}
+							</a>
+						))
+					}
+				</p>
+			</header>
+
+			{
+				series && (
+					<details class="series" data-pagefind-ignore>
+						<summary>
+							<span class="label">시리즈</span>
+							<span class="name">{series.name}</span>
+							<span class="count mono">
+								{series.posts.indexOf(post) + 1}/{series.posts.length}
+							</span>
+						</summary>
+						<PostList posts={series.posts} numbered current={post.id} />
+					</details>
+				)
+			}
+
+			<div class="prose">
+				<Content />
+			</div>
+
+			{
+				(previous || next) && (
+					<nav class="pager" aria-label="앞뒤 글" data-pagefind-ignore>
+						{previous ? (
+							<a href={`/blog/${previous.id}/`}>
+								<span>← 이전 글</span>
+								<strong>{previous.data.title}</strong>
+							</a>
+						) : (
+							<span />
+						)}
+						{next && (
+							<a class="next" href={`/blog/${next.id}/`}>
+								<span>다음 글 →</span>
+								<strong>{next.data.title}</strong>
+							</a>
+						)}
+					</nav>
+				)
+			}
+		</article>
+
+		{
+			toc.length > 1 && (
+				<aside>
+					<nav class="toc" aria-label="목차">
+						<p>목차</p>
+						<ul>
+							{toc.map(({ depth, slug, text }) => (
+								<li class:list={{ sub: depth === 3 }}>
+									<a href={`#${slug}`}>{text}</a>
+								</li>
+							))}
+						</ul>
+					</nav>
+				</aside>
+			)
+		}
+	</div>
+</Base>
+
+<script>
+	// 지금 읽는 곳의 소제목을 목차에서 강조한다.
+	const links = [...document.querySelectorAll<HTMLAnchorElement>('.toc a')];
+	const headings = links
+		.map((link) => document.getElementById(decodeURIComponent(link.hash.slice(1))))
+		.filter((heading) => heading !== null);
+
+	if (headings.length > 0) {
+		let queued = false;
+		const update = () => {
+			queued = false;
+			let current = 0;
+			headings.forEach((heading, index) => {
+				if (heading.getBoundingClientRect().top <= 120) current = index;
+			});
+			links.forEach((link, index) => link.classList.toggle('current', index === current));
+		};
+		addEventListener(
+			'scroll',
+			() => {
+				if (!queued) requestAnimationFrame(update);
+				queued = true;
+			},
+			{ passive: true },
+		);
+		update();
+	}
+</script>
+
+<style>
+	.layout {
+		display: grid;
+		grid-template-columns: minmax(0, var(--w-text)) minmax(0, 1fr);
+		column-gap: clamp(2rem, 5vw, 4.5rem);
+	}
+
+	header {
+		padding: clamp(2rem, 6vw, 3.5rem) 0 2rem;
+	}
+
+	h1 {
+		margin-top: 1.5rem;
+		font-size: clamp(1.75rem, 4.5vw, 2.4rem);
+		font-weight: 760;
+		letter-spacing: -0.03em;
+	}
+
+	.meta {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 0.75rem;
+		margin-top: 1rem;
+		font-size: 0.9375rem;
+		color: var(--muted);
+	}
+
+	.meta time {
+		font-family: var(--font-sans);
+	}
+
+	.series {
+		margin-bottom: 2.5rem;
+		border: 1px solid var(--line);
+		border-radius: 12px;
+		background: var(--surface);
+	}
+
+	.series summary {
+		display: flex;
+		align-items: baseline;
+		gap: 0.7rem;
+		padding: 0.8rem 1.1rem;
+		cursor: pointer;
+		list-style: none;
+	}
+
+	.series summary::-webkit-details-marker {
+		display: none;
+	}
+
+	.series .label {
+		font-size: 0.78rem;
+		font-weight: 650;
+		letter-spacing: 0.04em;
+		color: var(--accent);
+	}
+
+	.series .name {
+		flex: 1;
+		font-weight: 600;
+	}
+
+	.series .count {
+		font-size: 0.8125rem;
+		color: var(--faint);
+	}
+
+	.series .count::after {
+		content: '▾';
+		margin-left: 0.6rem;
+		font-family: var(--font-sans);
+	}
+
+	.series[open] .count::after {
+		content: '▴';
+	}
+
+	.series :global(.posts) {
+		padding: 0 1.1rem 0.4rem;
+		border-top: 1px solid var(--line);
+		font-size: 0.9375rem;
+	}
+
+	.pager {
+		display: grid;
+		grid-template-columns: 1fr 1fr;
+		gap: 1rem;
+		margin-top: 4rem;
+		padding-top: 1.5rem;
+		border-top: 1px solid var(--line);
+	}
+
+	.pager a {
+		display: flex;
+		flex-direction: column;
+		gap: 0.2rem;
+	}
+
+	.pager .next {
+		text-align: right;
+	}
+
+	.pager span {
+		font-size: 0.8125rem;
+		color: var(--faint);
+	}
+
+	.pager strong {
+		font-weight: 600;
+		line-height: 1.45;
+	}
+
+	.pager a:hover strong {
+		color: var(--accent);
+	}
+
+	.toc {
+		position: sticky;
+		top: 2rem;
+		max-height: calc(100vh - 4rem);
+		margin-top: clamp(7rem, 14vw, 9.5rem);
+		padding-left: 1.1rem;
+		border-left: 1px solid var(--line);
+		overflow-y: auto;
+		font-size: 0.85rem;
+		line-height: 1.5;
+	}
+
+	.toc p {
+		margin-bottom: 0.6rem;
+		font-size: 0.78rem;
+		font-weight: 650;
+		letter-spacing: 0.04em;
+		color: var(--faint);
+	}
+
+	.toc ul {
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	.toc li {
+		margin: 0.4rem 0;
+	}
+
+	.toc .sub {
+		padding-left: 0.9rem;
+	}
+
+	.toc a {
+		color: var(--muted);
+	}
+
+	.toc a:hover,
+	.toc :global(a.current) {
+		color: var(--accent);
+	}
+
+	@media (max-width: 62rem) {
+		.layout {
+			grid-template-columns: minmax(0, 1fr);
+		}
+
+		article {
+			width: 100%;
+			max-width: var(--w-text);
+			margin-inline: auto;
+		}
+
+		aside {
+			display: none;
+		}
+	}
+</style>

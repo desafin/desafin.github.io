@@ -1,0 +1,55 @@
+---
+import Base from '../layouts/Base.astro';
+import { GITHUB_URL } from '../consts';
+import { getPosts } from '../lib/posts';
+import { getProjects } from '../lib/projects';
+
+const projects = await getProjects();
+const posts = await getPosts();
+---
+
+<Base title="소개" description="desafin 소개">
+	<div class="container">
+		<header class="page-head">
+			<h1>소개</h1>
+		</header>
+
+		<div class="prose">
+			<p>
+				desafin입니다. Rust로 데스크톱 프로그램을 만들고, 공부한 내용을 글로 남깁니다.
+			</p>
+
+			<h2>만든 것</h2>
+			<ul>
+				{
+					projects.map((project) => (
+						<li>
+							<a href={`/projects/${project.id}/`}>{project.data.title}</a>: {project.data.summary}
+						</li>
+					))
+				}
+			</ul>
+
+			<h2>쓴 것</h2>
+			<p>
+				딥러닝과 컴퓨터 비전을 공부하며 정리한 <a href="/blog/">글 {posts.length}개</a>가 있습니다. Velog에 쓰던
+				글을 이곳으로 옮겼습니다.
+			</p>
+
+			<h2>연락</h2>
+			<ul>
+				<li>GitHub: <a href={GITHUB_URL}>{GITHUB_URL.replace('https://', '')}</a></li>
+			</ul>
+		</div>
+	</div>
+</Base>
+
+<style>
+	.prose {
+		max-width: var(--w-text);
+	}
+
+	.page-head {
+		padding-bottom: 1.25rem;
+	}
+</style>

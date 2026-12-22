@@ -1,0 +1,62 @@
+---
+import 'pretendard/dist/web/variable/pretendardvariable-dynamic-subset.css';
+import '@fontsource-variable/jetbrains-mono';
+import '../styles/global.css';
+import { getImage } from 'astro:assets';
+import Footer from '../components/Footer.astro';
+import Header from '../components/Header.astro';
+import { SITE_DESCRIPTION, SITE_TITLE } from '../consts';
+
+interface Props {
+	title?: string;
+	description?: string;
+	image?: ImageMetadata;
+	article?: boolean;
+}
+
+const { title, description = SITE_DESCRIPTION, image, article = false } = Astro.props;
+const pageTitle = title ? `${title} · ${SITE_TITLE}` : SITE_TITLE;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+// 링크 미리보기용 그림. SVG 는 미리보기에 쓰이지 않으므로 뺀다.
+const preview =
+	image && image.format !== 'svg'
+		? new URL((await getImage({ src: image, width: 1200, format: 'jpg' })).src, Astro.site)
+		: undefined;
+---
+
+<!doctype html>
+<html lang="ko">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<title>{pageTitle}</title>
+		<meta name="description" content={description} />
+		<link rel="canonical" href={canonical} />
+		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+		<link rel="sitemap" href="/sitemap-index.xml" />
+		<link rel="alternate" type="application/rss+xml" title={SITE_TITLE} href="/rss.xml" />
+		<meta property="og:site_name" content={SITE_TITLE} />
+		<meta property="og:type" content={article ? 'article' : 'website'} />
+		<meta property="og:title" content={title ?? SITE_TITLE} />
+		<meta property="og:description" content={description} />
+		<meta property="og:url" content={canonical} />
+		<meta property="og:locale" content="ko_KR" />
+		{preview && <meta property="og:image" content={preview} />}
+		<meta name="twitter:card" content={preview ? 'summary_large_image' : 'summary'} />
+		<script is:inline>
+			// 화면이 그려지기 전에 테마를 정한다. 고른 적이 없으면 시스템 설정을 따른다.
+			(() => {
+				const saved = localStorage.getItem('theme');
+				const dark = saved ? saved === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+				document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+			})();
+		</script>
+	</head>
+	<body>
+		<Header />
+		<main>
+			<slot />
+		</main>
+		<Footer />
+	</body>
+</html>

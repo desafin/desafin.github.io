@@ -1,0 +1,106 @@
+---
+import { isoDate } from '../lib/date';
+import type { Post } from '../lib/posts';
+
+interface Props {
+	posts: Post[];
+	/** 시리즈 이름을 제목 옆에 보인다. */
+	showSeries?: boolean;
+	/** 날짜 대신 순번을 보인다 (시리즈 안의 순서). */
+	numbered?: boolean;
+	/** 강조할 글의 id (지금 읽는 글). */
+	current?: string;
+}
+
+const { posts, showSeries = false, numbered = false, current } = Astro.props;
+---
+
+<ol class="posts">
+	{
+		posts.map((post, index) => (
+			<li>
+				<a href={`/blog/${post.id}/`} aria-current={post.id === current ? 'page' : undefined}>
+					{numbered ? (
+						<span class="lead mono">{String(index + 1).padStart(2, '0')}</span>
+					) : (
+						<time class="lead" datetime={post.data.pubDate.toISOString()}>
+							{isoDate(post.data.pubDate)}
+						</time>
+					)}
+					<span class="title">{post.data.title}</span>
+					{showSeries && post.data.series && <span class="series">{post.data.series}</span>}
+				</a>
+			</li>
+		))
+	}
+</ol>
+
+<style>
+	.posts {
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	a {
+		display: grid;
+		grid-template-columns: 6.75rem minmax(0, 1fr) auto;
+		align-items: baseline;
+		column-gap: 0.75rem;
+		padding: 0.7rem 0;
+		border-bottom: 1px solid var(--line);
+	}
+
+	li:last-child a {
+		border-bottom: 0;
+	}
+
+	.lead {
+		font-size: 0.8125rem;
+		color: var(--faint);
+		font-variant-numeric: tabular-nums;
+	}
+
+	.title {
+		font-weight: 550;
+		line-height: 1.5;
+	}
+
+	.series {
+		max-width: 16rem;
+		overflow: hidden;
+		font-size: 0.8125rem;
+		color: var(--faint);
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+
+	a:hover .title {
+		color: var(--accent);
+	}
+
+	a[aria-current='page'] .title {
+		color: var(--accent);
+		font-weight: 650;
+	}
+
+	.posts:has(.mono) a {
+		grid-template-columns: 2.25rem minmax(0, 1fr) auto;
+	}
+
+	@media (max-width: 40rem) {
+		a,
+		.posts:has(.mono) a {
+			grid-template-columns: minmax(0, 1fr);
+			row-gap: 0.1rem;
+		}
+
+		.posts:has(.mono) a {
+			grid-template-columns: 2rem minmax(0, 1fr);
+		}
+
+		.series {
+			display: none;
+		}
+	}
+</style>
