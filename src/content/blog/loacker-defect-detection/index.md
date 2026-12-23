@@ -1,9 +1,13 @@
 ---
 title: "로아커 불량 검출 프로젝트"
 pubDate: 2024-03-29T06:03:07.124Z
-series: "project"
-tags: ["프로젝트"]
+cover: "./images/06.png"
 velogSlug: "로아커-불량-검출-프로젝트"
+project:
+  name: "로아커 파손 불량 검출"
+  summary: "웨하스 과자 사진에서 윤곽선의 넓이를 재어, 깨져서 넓이가 줄어든 과자를 불량으로 판정하는 프로그램"
+  stack: ["Python", "OpenCV"]
+  order: 3
 ---
 
 # PPT

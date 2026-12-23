@@ -1,12 +1,14 @@
 ---
-import PostList from '../components/PostList.astro';
-import ProjectCard from '../components/ProjectCard.astro';
+import AwardList from '../components/AwardList.astro';
+import ProjectGroups from '../components/ProjectGroups.astro';
+import SeriesShelf from '../components/SeriesShelf.astro';
 import Base from '../layouts/Base.astro';
-import { getPosts } from '../lib/posts';
-import { getProjects } from '../lib/projects';
+import { getAwards } from '../lib/awards';
+import { getNotes, groupBySeries } from '../lib/posts';
 
-const projects = await getProjects();
-const posts = await getPosts();
+const awards = await getAwards();
+const notes = await getNotes();
+const series = groupBySeries(notes);
 ---
 
 <Base>
@@ -16,16 +18,23 @@ const posts = await getPosts();
 			<p>직접 만든 프로그램과 공부하며 남긴 글을 모아 둡니다.</p>
 		</section>
 
+		{
+			awards.length > 0 && (
+				<section>
+					<h2 class="section-title">수상</h2>
+					<AwardList awards={awards} />
+				</section>
+			)
+		}
+
 		<section>
 			<h2 class="section-title">프로젝트</h2>
-			<div class="project-grid">
-				{projects.map((project) => <ProjectCard project={project} />)}
-			</div>
+			<ProjectGroups heading="h3" />
 		</section>
 
 		<section>
-			<h2 class="section-title">최근 글 <a href="/blog/">모든 글 {posts.length}개 →</a></h2>
-			<PostList posts={posts.slice(0, 6)} showSeries />
+			<h2 class="section-title">기록 <a href="/blog/">모든 기록 {notes.length}개 →</a></h2>
+			<SeriesShelf series={series} />
 		</section>
 	</div>
 </Base>

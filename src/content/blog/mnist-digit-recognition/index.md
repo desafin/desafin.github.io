@@ -2,10 +2,13 @@
 title: "인간의 패배,기계의 승리 MNIST 프로젝트"
 description: "MNIST 데이터셋 훈련은 AI의 hello world라고 불릴만큼 굉장히 자료도많고 편하게 훈련할수있었다 여기서 더 나아가 OPENCV라이브러리를 이용해 실제로 이미지를 로드하여 클래스별로 확률을 계산하고 가장높은 확률추정을 화면에 프린팅하는 코드…"
 pubDate: 2024-03-29T04:08:20.465Z
-series: "project"
-tags: ["프로젝트"]
 cover: "./images/01.jpg"
 velogSlug: "인간의-패배기계의-승리-MNIST-프로젝트-dxkpx8hm"
+project:
+  name: "MNIST 손글씨 숫자 인식"
+  summary: "MNIST로 학습시킨 CNN에 숫자 그림을 넣어, 가장 확률이 높은 숫자를 화면에 보여 주는 프로그램"
+  stack: ["PyTorch", "OpenCV"]
+  order: 4
 ---
 
 # PPT

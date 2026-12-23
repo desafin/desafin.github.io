@@ -1,0 +1,86 @@
+---
+import { getAwards } from '../lib/awards';
+import { getWriteups } from '../lib/posts';
+import { getProjects } from '../lib/projects';
+import ProjectCard from './ProjectCard.astro';
+
+interface Props {
+	/** 묶음 이름의 제목 단계. 이 묶음을 넣는 자리에 맞춘다. */
+	heading?: 'h2' | 'h3';
+}
+
+const { heading: Heading = 'h2' } = Astro.props;
+const projects = await getProjects();
+const writeups = await getWriteups();
+const awards = await getAwards();
+
+// 글에 딸린 상: awards.yaml 의 href 가 그 글을 가리키는 것.
+const awardOf = (href: string) => {
+	const award = awards.find(({ data }) => data.href === href);
+	return award && `${award.data.event} ${award.data.prize}`;
+};
+---
+
+<div class="group">
+	<Heading class="group-title">프로그램 <span class="mono">{projects.length}</span></Heading>
+	<div class="project-grid">
+		{
+			projects.map(({ id, data }) => (
+				<ProjectCard
+					href={`/projects/${id}/`}
+					title={data.title}
+					summary={data.summary}
+					cover={data.cover}
+					coverAlt={data.coverAlt}
+					icon={data.icon}
+					chips={[...data.stack, ...data.platforms]}
+					award={awardOf(`/projects/${id}/`)}
+				/>
+			))
+		}
+	</div>
+</div>
+
+{
+	writeups.length > 0 && (
+		<div class="group">
+			<Heading class="group-title">
+				AI · 컴퓨터 비전 <span class="mono">{writeups.length}</span>
+			</Heading>
+			<div class="project-grid compact">
+				{writeups.map(({ id, data }) => (
+					<ProjectCard
+						compact
+						href={`/blog/${id}/`}
+						title={data.project.name}
+						summary={data.project.summary}
+						cover={data.cover}
+						chips={data.project.stack}
+						award={awardOf(`/blog/${id}/`)}
+					/>
+				))}
+			</div>
+		</div>
+	)
+}
+
+<style>
+	.group + .group {
+		margin-top: 2.5rem;
+	}
+
+	.group-title {
+		margin-bottom: 0.9rem;
+		font-size: 0.875rem;
+		font-weight: 650;
+		letter-spacing: 0;
+		color: var(--fg);
+	}
+
+	.group-title span {
+		margin-left: 0.3rem;
+		font-size: 0.8125rem;
+		font-weight: 500;
+		color: var(--faint);
+	}
+</style>

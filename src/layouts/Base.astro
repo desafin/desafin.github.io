@@ -12,9 +12,11 @@ interface Props {
 	description?: string;
 	image?: ImageMetadata;
 	article?: boolean;
+	/** 강조할 메뉴. 없으면 주소로 정한다. */
+	section?: 'projects' | 'blog' | 'about';
 }
 
-const { title, description = SITE_DESCRIPTION, image, article = false } = Astro.props;
+const { title, description = SITE_DESCRIPTION, image, article = false, section } = Astro.props;
 const pageTitle = title ? `${title} · ${SITE_TITLE}` : SITE_TITLE;
 const canonical = new URL(Astro.url.pathname, Astro.site);
 // 링크 미리보기용 그림. SVG 는 미리보기에 쓰이지 않으므로 뺀다.
@@ -53,7 +55,7 @@ const preview =
 		</script>
 	</head>
 	<body>
-		<Header />
+		<Header section={section} />
 		<main>
 			<slot />
 		</main>

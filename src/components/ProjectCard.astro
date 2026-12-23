@@ -1,29 +1,44 @@
 ---
 import { Image } from 'astro:assets';
-import type { CollectionEntry } from 'astro:content';
 
 interface Props {
-	project: CollectionEntry<'projects'>;
+	href: string;
+	title: string;
+	summary: string;
+	cover?: ImageMetadata;
+	coverAlt?: string;
+	icon?: ImageMetadata;
+	chips?: string[];
+	/** 받은 상. 제목 위에 보인다. */
+	award?: string;
+	/** 작은 카드: 넓은 화면에서 한 줄에 세 장. */
+	compact?: boolean;
 }
 
-const { project } = Astro.props;
-const { title, summary, icon, cover, coverAlt, stack, platforms } = project.data;
+const { href, title, summary, cover, coverAlt = '', icon, chips = [], award, compact = false } = Astro.props;
 ---
 
-<a class="card" href={`/projects/${project.id}/`}>
-	<div class="shot">
-		<Image src={cover} alt={coverAlt} widths={[480, 720, 1080, 1440]} sizes="(min-width: 52rem) 32rem, 100vw" />
-	</div>
+<a class:list={['card', { compact }]} href={href}>
+	{
+		cover && (
+			<div class="shot">
+				<Image
+					src={cover}
+					alt={coverAlt}
+					widths={compact ? [360, 540, 720] : [480, 720, 1080, 1440]}
+					sizes={compact ? '(min-width: 60rem) 21rem, (min-width: 40rem) 50vw, 100vw' : '(min-width: 52rem) 32rem, 100vw'}
+				/>
+			</div>
+		)
+	}
 	<div class="body">
+		{award && <p class="award">{award}</p>}
 		<h3>
 			{icon && <img src={icon.src} alt="" width="28" height="28" />}
 			{title}
 		</h3>
 		<p>{summary}</p>
-		<ul class="chips">
-			{stack.map((name) => <li>{name}</li>)}
-			{platforms.map((name) => <li>{name}</li>)}
-		</ul>
+		{chips.length > 0 && <ul class="chips">{chips.map((name) => <li>{name}</li>)}</ul>}
 	</div>
 </a>
 
@@ -87,9 +102,43 @@ const { title, summary, icon, cover, coverAlt, stack, platforms } = project.data
 		line-height: 1.6;
 	}
 
+	.award {
+		margin-bottom: -0.25rem;
+		font-size: 0.78rem;
+		font-weight: 650;
+		letter-spacing: 0.02em;
+		color: var(--accent);
+	}
+
 	.chips {
 		margin-top: auto;
 		padding-top: 0.4rem;
+	}
+
+	.compact {
+		border-radius: 12px;
+	}
+
+	/* 작은 카드의 그림은 발표 자료(16:9)가 많다: 같은 비율로 두어 양옆이 잘리지 않게 한다. */
+	.compact .shot {
+		aspect-ratio: 16 / 9;
+	}
+
+	.compact .shot img {
+		object-position: top center;
+	}
+
+	.compact .body {
+		gap: 0.45rem;
+		padding: 0.95rem 1.05rem 1.1rem;
+	}
+
+	.compact h3 {
+		font-size: 1.02rem;
+	}
+
+	.compact p:not(.award) {
+		font-size: 0.9rem;
 	}
 
 	@media (prefers-reduced-motion: reduce) {

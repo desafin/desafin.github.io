@@ -1,15 +1,15 @@
 ---
 import PostList from '../components/PostList.astro';
 import Base from '../layouts/Base.astro';
-import { getPosts, groupBySeries } from '../lib/posts';
+import { getNotes, groupBySeries } from '../lib/posts';
 
-const series = groupBySeries(await getPosts());
+const series = groupBySeries(await getNotes());
 ---
 
 <Base title="시리즈" description="순서대로 읽는 글 묶음">
 	<div class="container">
 		<header class="page-head">
-			<a class="text-link" href="/blog/">← 글</a>
+			<a class="text-link" href="/blog/">← 기록</a>
 			<h1>시리즈</h1>
 			<p>순서대로 읽는 글 묶음입니다.</p>
 		</header>

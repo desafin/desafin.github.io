@@ -3,16 +3,18 @@ import { render } from 'astro:content';
 import PostList from '../../components/PostList.astro';
 import Base from '../../layouts/Base.astro';
 import { longDate } from '../../lib/date';
-import { type Post, getPosts, groupBySeries } from '../../lib/posts';
+import { type Post, getPosts, groupBySeries, isWriteup, notesOf, writeupsOf } from '../../lib/posts';
 
 export async function getStaticPaths() {
 	const posts = await getPosts();
-	const allSeries = groupBySeries(posts);
-	return posts.map((post, index) => {
+	const notes = notesOf(posts).toReversed();
+	const writeups = writeupsOf(posts);
+	const allSeries = groupBySeries(notes);
+	return posts.map((post) => {
 		const series = allSeries.find(({ name }) => name === post.data.series);
-		// 시리즈의 글은 시리즈 안에서, 아닌 글은 전체에서 앞뒤 글을 잇는다.
-		const order = series ? series.posts : posts.toReversed();
-		const at = series ? order.indexOf(post) : posts.length - 1 - index;
+		// 앞뒤 글: 프로젝트 글은 프로젝트끼리, 시리즈의 글은 시리즈 안에서, 나머지는 기록 전체에서 잇는다.
+		const order: Post[] = isWriteup(post) ? writeups : series ? series.posts : notes;
+		const at = order.indexOf(post);
 		return {
 			params: { id: post.id },
 			props: { post, series, previous: order[at - 1], next: order[at + 1] },
@@ -28,19 +30,37 @@ interface Props {
 }
 
 const { post, series, previous, next } = Astro.props;
-const { title, description, pubDate, tags, cover } = post.data;
+const { title, description, pubDate, tags, cover, project } = post.data;
 const { Content, headings } = await render(post);
 const toc = headings.filter(({ depth }) => depth === 2 || depth === 3);
 ---
 
-<Base title={title} description={description} image={cover} article>
+<Base
+	title={title}
+	description={description ?? project?.summary}
+	image={cover}
+	section={project ? 'projects' : 'blog'}
+	article
+>
 	<div class="container layout">
 		<article data-pagefind-body>
 			<header>
-				<a class="text-link" href="/blog/" data-pagefind-ignore>← 글</a>
+				{
+					project ? (
+						<a class="text-link" href="/projects/" data-pagefind-ignore>
+							← 프로젝트
+						</a>
+					) : (
+						<a class="text-link" href="/blog/" data-pagefind-ignore>
+							← 기록
+						</a>
+					)
+				}
 				<h1>{title}</h1>
+				{project && <p class="summary">{project.summary}</p>}
 				<p class="meta" data-pagefind-ignore>
 					<time datetime={pubDate.toISOString()}>{longDate(pubDate)}</time>
+					{project?.stack.map((name) => <span class="chip">{name}</span>)}
 					{
 						tags.map((tag) => (
 							<a class="chip" href={`/tags/#${tag}`}>
@@ -158,11 +178,17 @@ const toc = headings.filter(({ depth }) => depth === 2 || depth === 3);
 		letter-spacing: -0.03em;
 	}
 
+	.summary {
+		margin-top: 0.85rem;
+		font-size: 1.0625rem;
+		color: var(--muted);
+	}
+
 	.meta {
 		display: flex;
 		flex-wrap: wrap;
 		align-items: center;
-		gap: 0.75rem;
+		gap: 0.5rem 0.75rem;
 		margin-top: 1rem;
 		font-size: 0.9375rem;
 		color: var(--muted);

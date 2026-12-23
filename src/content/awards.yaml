@@ -1,0 +1,7 @@
+# 수상 기록. 첫 화면과 소개에 최근 연도부터 나온다.
+- id: moel-hackathon-4
+  year: 2024 # 글을 올린 해를 적어 두었다. 상을 받은 해가 다르면 고친다.
+  prize: 우수상
+  event: 고용노동부 해커톤 4차
+  work: 세상과 이어주다
+  href: /blog/hackathon-award/

@@ -1,31 +1,47 @@
 ---
 import PostList from '../../components/PostList.astro';
+import SeriesShelf from '../../components/SeriesShelf.astro';
 import Base from '../../layouts/Base.astro';
 import { isoDate } from '../../lib/date';
-import { type Post, getPosts, groupBySeries, groupByTag } from '../../lib/posts';
+import { type Post, getNotes, getPosts, groupBySeries, groupByTag } from '../../lib/posts';
 
-const posts = await getPosts();
+// 프로젝트를 다룬 글은 "프로젝트"에 나오므로 여기서는 뺀다.
+const posts = await getNotes();
 const years = new Map<string, Post[]>();
 for (const post of posts) {
 	const year = isoDate(post.data.pubDate).slice(0, 4);
 	years.set(year, [...(years.get(year) ?? []), post]);
 }
-const seriesCount = groupBySeries(posts).length;
-const tagCount = groupByTag(posts).length;
+const series = groupBySeries(posts);
+const tagCount = groupByTag(await getPosts()).length;
 ---
 
-<Base title="글" description="공부하며 정리한 글">
+<Base title="기록" description="공부하며 정리한 글">
 	<div class="container">
 		<header class="page-head">
-			<h1>글</h1>
+			<h1>기록</h1>
 			<p>공부하며 정리한 글 {posts.length}개</p>
-			<nav aria-label="글 묶음">
-				{seriesCount > 0 && <a class="chip" href="/series/">시리즈 {seriesCount}</a>}
-				{tagCount > 0 && <a class="chip" href="/tags/">태그 {tagCount}</a>}
-			</nav>
+			{
+				tagCount > 0 && (
+					<nav aria-label="글 묶음">
+						<a class="chip" href="/tags/">
+							태그 {tagCount}
+						</a>
+					</nav>
+				)
+			}
 		</header>
 
 		<div id="search" hidden></div>
+
+		{
+			series.length > 0 && (
+				<section>
+					<h2 class="section-title">시리즈</h2>
+					<SeriesShelf series={series} />
+				</section>
+			)
+		}
 
 		{
 			[...years].map(([year, posts]) => (
@@ -53,7 +69,7 @@ const tagCount = groupByTag(posts).length;
 				element: '#search',
 				showImages: false,
 				showSubResults: false,
-				translations: { placeholder: '글과 프로젝트에서 찾기' },
+				translations: { placeholder: '기록과 프로젝트에서 찾기' },
 			});
 		};
 		document.head.append(script);

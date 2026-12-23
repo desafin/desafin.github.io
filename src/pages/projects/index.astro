@@ -1,19 +1,14 @@
 ---
-import ProjectCard from '../../components/ProjectCard.astro';
+import ProjectGroups from '../../components/ProjectGroups.astro';
 import Base from '../../layouts/Base.astro';
-import { getProjects } from '../../lib/projects';
-
-const projects = await getProjects();
 ---
 
-<Base title="프로젝트" description="직접 만들어 공개한 프로그램">
+<Base title="프로젝트" description="직접 만들어 공개한 프로그램과 AI · 컴퓨터 비전 프로젝트">
 	<div class="container">
 		<header class="page-head">
 			<h1>프로젝트</h1>
-			<p>직접 만들어 공개한 프로그램입니다.</p>
+			<p>직접 만들어 공개한 프로그램과 AI · 컴퓨터 비전 프로젝트입니다.</p>
 		</header>
-		<div class="project-grid">
-			{projects.map((project) => <ProjectCard project={project} />)}
-		</div>
+		<ProjectGroups />
 	</div>
 </Base>

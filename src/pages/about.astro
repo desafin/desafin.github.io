@@ -1,11 +1,14 @@
 ---
 import Base from '../layouts/Base.astro';
 import { GITHUB_URL } from '../consts';
-import { getPosts } from '../lib/posts';
+import { getAwards } from '../lib/awards';
+import { getNotes, getWriteups } from '../lib/posts';
 import { getProjects } from '../lib/projects';
 
+const awards = await getAwards();
 const projects = await getProjects();
-const posts = await getPosts();
+const writeups = await getWriteups();
+const notes = await getNotes();
 ---
 
 <Base title="소개" description="문상원 소개">
@@ -19,6 +22,21 @@ const posts = await getPosts();
 				문상원입니다. Rust로 데스크톱 프로그램을 만들고, 공부한 내용을 글로 남깁니다.
 			</p>
 
+			{
+				awards.length > 0 && (
+					<>
+						<h2>수상</h2>
+						<ul>
+							{awards.map(({ data: { year, event, prize, work, href } }) => (
+								<li>
+									{year}년 {event} {prize}{work && <>: {href ? <a href={href}>{work}</a> : work}</>}
+								</li>
+							))}
+						</ul>
+					</>
+				)
+			}
+
 			<h2>만든 것</h2>
 			<ul>
 				{
@@ -28,11 +46,18 @@ const posts = await getPosts();
 						</li>
 					))
 				}
+				{
+					writeups.map(({ id, data }) => (
+						<li>
+							<a href={`/blog/${id}/`}>{data.project.name}</a>: {data.project.summary}
+						</li>
+					))
+				}
 			</ul>
 
 			<h2>쓴 것</h2>
 			<p>
-				딥러닝과 컴퓨터 비전을 공부하며 정리한 <a href="/blog/">글 {posts.length}개</a>가 있습니다. Velog에 쓰던
+				딥러닝과 컴퓨터 비전을 공부하며 정리한 <a href="/blog/">기록 {notes.length}개</a>가 있습니다. Velog에 쓰던
 				글을 이곳으로 옮겼습니다.
 			</p>
 

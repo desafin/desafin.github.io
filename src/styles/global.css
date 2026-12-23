@@ -386,3 +386,9 @@ a.chip:hover {
 	grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
 	gap: 1.5rem;
 }
+
+/* 작은 카드: 넓은 화면에서 한 줄에 세 장. 마지막 줄이 덜 차도 카드 폭은 같다. */
+.project-grid.compact {
+	grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));
+	gap: 1.25rem;
+}

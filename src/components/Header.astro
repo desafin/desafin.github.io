@@ -1,12 +1,19 @@
 ---
 import { SITE_TITLE } from '../consts';
 
+interface Props {
+	/** 강조할 메뉴. 없으면 주소로 정한다. */
+	section?: 'projects' | 'blog' | 'about';
+}
+
 const links = [
-	{ href: '/projects/', label: '프로젝트', match: ['/projects'] },
-	{ href: '/blog/', label: '글', match: ['/blog', '/series', '/tags'] },
-	{ href: '/about/', label: '소개', match: ['/about'] },
+	{ key: 'projects', href: '/projects/', label: '프로젝트', match: ['/projects'] },
+	{ key: 'blog', href: '/blog/', label: '기록', match: ['/blog', '/series', '/tags'] },
+	{ key: 'about', href: '/about/', label: '소개', match: ['/about'] },
 ];
 const path = Astro.url.pathname;
+const current =
+	Astro.props.section ?? links.find(({ match }) => match.some((prefix) => path.startsWith(prefix)))?.key;
 ---
 
 <header>
@@ -14,8 +21,8 @@ const path = Astro.url.pathname;
 		<a class="brand mono" href="/">{SITE_TITLE}<span aria-hidden="true">_</span></a>
 		<nav aria-label="주 메뉴">
 			{
-				links.map(({ href, label, match }) => (
-					<a href={href} aria-current={match.some((prefix) => path.startsWith(prefix)) ? 'page' : undefined}>
+				links.map(({ key, href, label }) => (
+					<a href={href} aria-current={key === current ? 'page' : undefined}>
 						{label}
 					</a>
 				))

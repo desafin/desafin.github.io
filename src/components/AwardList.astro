@@ -1,0 +1,103 @@
+---
+import type { Award } from '../lib/awards';
+
+interface Props {
+	awards: Award[];
+}
+
+const { awards } = Astro.props;
+---
+
+<ol class="awards">
+	{
+		awards.map(({ data: { year, prize, event, work, href } }) => {
+			const Row = href ? 'a' : 'div';
+			return (
+				<li>
+					<Row class="row" href={href}>
+						<span class="year mono">{year}</span>
+						<span class="what">
+							<span class="event">{event}</span>
+							<span class="prize">{prize}</span>
+						</span>
+						{work && <span class="work">{work}</span>}
+					</Row>
+				</li>
+			);
+		})
+	}
+</ol>
+
+<style>
+	.awards {
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	.row {
+		display: grid;
+		grid-template-columns: 3.25rem minmax(0, 1fr) auto;
+		align-items: baseline;
+		column-gap: 0.75rem;
+		padding: 0.7rem 0;
+		border-bottom: 1px solid var(--line);
+	}
+
+	li:last-child .row {
+		border-bottom: 0;
+	}
+
+	.year {
+		font-size: 0.8125rem;
+		color: var(--faint);
+		font-variant-numeric: tabular-nums;
+	}
+
+	.what {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: baseline;
+		gap: 0.2rem 0.6rem;
+	}
+
+	.event {
+		font-weight: 550;
+		line-height: 1.5;
+	}
+
+	.prize {
+		padding: 0.05rem 0.5rem;
+		border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent);
+		border-radius: 999px;
+		font-size: 0.78rem;
+		font-weight: 650;
+		color: var(--accent);
+		white-space: nowrap;
+	}
+
+	.work {
+		font-size: 0.875rem;
+		color: var(--muted);
+	}
+
+	a .work::after {
+		content: ' →';
+	}
+
+	a:hover .event,
+	a:hover .work {
+		color: var(--accent);
+	}
+
+	@media (max-width: 40rem) {
+		.row {
+			grid-template-columns: 3.25rem minmax(0, 1fr);
+			row-gap: 0.1rem;
+		}
+
+		.work {
+			grid-column: 2;
+		}
+	}
+</style>

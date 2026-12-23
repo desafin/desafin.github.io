@@ -1,0 +1,125 @@
+---
+import { isoDate } from '../lib/date';
+import type { Post } from '../lib/posts';
+
+interface Props {
+	series: { name: string; posts: Post[] }[];
+}
+
+const { series } = Astro.props;
+/** 2024.04 */
+const month = (date: Date) => isoDate(date).slice(0, 7).replace('-', '.');
+const period = (posts: Post[]) => {
+	const from = month(posts[0].data.pubDate);
+	const to = month(posts.at(-1)!.data.pubDate);
+	return from === to ? from : `${from} – ${to}`;
+};
+const PREVIEW = 3;
+---
+
+<ul class="shelf">
+	{
+		series.map(({ name, posts }) => (
+			<li>
+				<a href={`/series/#${encodeURIComponent(name)}`}>
+					<h3>{name}</h3>
+					<p class="meta">
+						{posts.length}편 · {period(posts)}
+					</p>
+					<ol>
+						{posts.slice(0, PREVIEW).map((post, index) => (
+							<li>
+								<span class="mono">{String(index + 1).padStart(2, '0')}</span>
+								{post.data.title}
+							</li>
+						))}
+					</ol>
+					{posts.length > PREVIEW && <p class="more">외 {posts.length - PREVIEW}편 →</p>}
+				</a>
+			</li>
+		))
+	}
+</ul>
+
+<style>
+	.shelf {
+		display: grid;
+		grid-template-columns: repeat(auto-fill, minmax(min(100%, 22rem), 1fr));
+		gap: 1.25rem;
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	/* 책등처럼 왼쪽에 굵은 줄을 둔다. */
+	a {
+		display: flex;
+		flex-direction: column;
+		height: 100%;
+		padding: 1.1rem 1.25rem 1.15rem 1.35rem;
+		border: 1px solid var(--line);
+		border-left: 4px solid var(--accent);
+		border-radius: 6px 12px 12px 6px;
+		transition:
+			box-shadow 0.15s,
+			transform 0.15s;
+	}
+
+	a:hover {
+		box-shadow: var(--shadow);
+		transform: translateY(-2px);
+	}
+
+	h3 {
+		font-size: 1.1rem;
+		font-weight: 700;
+	}
+
+	a:hover h3 {
+		color: var(--accent);
+	}
+
+	.meta {
+		margin-top: 0.25rem;
+		font-size: 0.8125rem;
+		color: var(--faint);
+	}
+
+	ol {
+		margin: 0.9rem 0 0;
+		padding: 0;
+		list-style: none;
+		font-size: 0.9rem;
+		color: var(--muted);
+	}
+
+	ol li {
+		display: grid;
+		grid-template-columns: 1.75rem minmax(0, 1fr);
+		padding: 0.15rem 0;
+		line-height: 1.5;
+	}
+
+	ol .mono {
+		font-size: 0.78rem;
+		line-height: 1.75;
+		color: var(--faint);
+	}
+
+	.more {
+		margin-top: auto;
+		padding: 0.45rem 0 0 1.75rem;
+		font-size: 0.8125rem;
+		color: var(--faint);
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		a {
+			transition: none;
+		}
+
+		a:hover {
+			transform: none;
+		}
+	}
+</style>
